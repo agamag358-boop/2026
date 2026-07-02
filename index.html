@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مركز محسن | برمجة مفاتيح واستخراج أكواد السيارات</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0B0E14;
+    --bg-2:#12161F;
+    --steel:#2A2F3A;
+    --steel-light:#3A4150;
+    --brass:#C9963C;
+    --brass-light:#E8B85A;
+    --cream:#F2EFE9;
+    --cream-dim:#B9B5AC;
+    --green:#5BA88C;
+    --line:rgba(201,150,60,0.18);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--bg);
+    color:var(--cream);
+    font-family:'Cairo',sans-serif;
+    overflow-x:hidden;
+  }
+  h1,h2,h3,.brand{font-family:'Tajawal',sans-serif;}
+
+  /* subtle metal-brushed texture */
+  body::before{
+    content:'';
+    position:fixed; inset:0;
+    background-image: repeating-linear-gradient(115deg, rgba(255,255,255,0.012) 0px, rgba(255,255,255,0.012) 1px, transparent 1px, transparent 3px);
+    pointer-events:none;
+    z-index:1;
+  }
+
+  /* ===== NAV ===== */
+  header{
+    position:fixed; top:0; right:0; left:0; z-index:100;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:18px 6%;
+    background:rgba(11,14,20,0.85);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+    transition:padding .3s;
+  }
+  .brand{font-size:1.4rem; font-weight:900; color:var(--cream); display:flex; align-items:center; gap:10px;}
+  .brand svg{width:28px;height:28px;}
+  .brand span{color:var(--brass);}
+  nav ul{list-style:none; display:flex; gap:36px;}
+  nav a{color:var(--cream-dim); text-decoration:none; font-size:0.95rem; font-weight:600; transition:color .25s; position:relative;}
+  nav a:hover{color:var(--brass-light);}
+  .call-btn{
+    background:var(--brass); color:var(--bg); padding:10px 22px; border-radius:3px;
+    font-weight:700; text-decoration:none; font-size:0.9rem;
+    box-shadow:0 0 0 rgba(201,150,60,0.4);
+    transition:transform .2s, box-shadow .2s;
+    white-space:nowrap;
+  }
+  .call-btn:hover{transform:translateY(-2px); box-shadow:0 6px 20px rgba(201,150,60,0.35);}
+  .menu-toggle{display:none; flex-direction:column; gap:5px; cursor:pointer; z-index:110;}
+  .menu-toggle span{width:26px; height:2px; background:var(--brass);}
+
+  /* ===== HERO ===== */
+  .hero{
+    min-height:100vh;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:140px 6% 80px;
+    position:relative;
+    gap:40px;
+  }
+  .hero::after{
+    content:'';
+    position:absolute; top:-10%; left:-10%; width:60%; height:70%;
+    background:radial-gradient(circle, rgba(201,150,60,0.10) 0%, transparent 70%);
+    pointer-events:none;
+  }
+  .hero-text{max-width:620px; position:relative; z-index:2;}
+  .eyebrow{
+    display:inline-flex; align-items:center; gap:8px;
+    color:var(--green); font-weight:700; font-size:0.85rem; letter-spacing:0.5px;
+    border:1px solid rgba(91,168,140,0.35); padding:6px 14px; border-radius:20px;
+    margin-bottom:22px; background:rgba(91,168,140,0.06);
+  }
+  .eyebrow::before{content:''; width:7px; height:7px; border-radius:50%; background:var(--green); box-shadow:0 0 8px var(--green); animation:pulse 1.8s infinite;}
+  @keyframes pulse{0%,100%{opacity:1;} 50%{opacity:0.4;}}
+  .hero h1{
+    font-size:clamp(2.4rem, 5vw, 3.8rem);
+    font-weight:900; line-height:1.15; margin-bottom:22px;
+  }
+  .hero h1 em{font-style:normal; color:var(--brass-light);}
+  .hero p{font-size:1.1rem; color:var(--cream-dim); line-height:1.9; margin-bottom:34px; font-weight:300;}
+  .hero-ctas{display:flex; gap:16px; flex-wrap:wrap;}
+  .btn-primary{
+    background:var(--brass); color:var(--bg); padding:15px 32px; border-radius:3px;
+    text-decoration:none; font-weight:700; font-size:1rem;
+    transition:transform .2s, box-shadow .2s;
+  }
+  .btn-primary:hover{transform:translateY(-3px); box-shadow:0 10px 28px rgba(201,150,60,0.3);}
+  .btn-ghost{
+    border:1px solid var(--steel-light); color:var(--cream); padding:15px 32px; border-radius:3px;
+    text-decoration:none; font-weight:600; font-size:1rem; transition:border-color .2s, background .2s;
+  }
+  .btn-ghost:hover{border-color:var(--brass); background:rgba(201,150,60,0.06);}
+
+  .hero-visual{
+    position:relative; width:380px; height:380px; flex-shrink:0;
+    display:flex; align-items:center; justify-content:center;
+    z-index:2;
+  }
+  .key-ring{
+    position:absolute; inset:0;
+    border:1px solid var(--line); border-radius:50%;
+    animation:spin 40s linear infinite;
+  }
+  .key-ring::before, .key-ring::after{
+    content:''; position:absolute; width:6px; height:6px; background:var(--brass); border-radius:50%;
+    box-shadow:0 0 10px var(--brass);
+  }
+  .key-ring::before{top:0; right:50%; transform:translate(50%,-50%);}
+  .key-ring::after{bottom:0; left:50%; transform:translate(-50%,50%);}
+  @keyframes spin{from{transform:rotate(0);} to{transform:rotate(360deg);}}
+  .big-key{
+    width:230px; height:230px;
+    filter:drop-shadow(0 20px 50px rgba(201,150,60,0.25));
+    animation:float 5s ease-in-out infinite;
+  }
+  @keyframes float{0%,100%{transform:translateY(0) rotate(-8deg);} 50%{transform:translateY(-14px) rotate(-2deg);}}
+
+  /* ===== TOOTH DIVIDER ===== */
+  .tooth-divider{
+    width:100%; height:26px;
+    background:var(--bg-2);
+    -webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='26' viewBox='0 0 120 26'%3E%3Cpath d='M0 0H120V10H108V18H96V10H84V22H72V10H60V26H48V10H36V16H24V10H12V20H0Z'/%3E%3C/svg%3E");
+    mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='26' viewBox='0 0 120 26'%3E%3Cpath d='M0 0H120V10H108V18H96V10H84V22H72V10H60V26H48V10H36V16H24V10H12V20H0Z'/%3E%3C/svg%3E");
+    -webkit-mask-repeat:repeat-x; mask-repeat:repeat-x;
+    -webkit-mask-size:120px 26px; mask-size:120px 26px;
+  }
+
+  /* ===== SECTIONS ===== */
+  section{padding:90px 6%; position:relative; z-index:2;}
+  .section-head{max-width:700px; margin-bottom:56px;}
+  .section-label{color:var(--brass); font-weight:700; font-size:0.85rem; letter-spacing:1px; margin-bottom:10px; display:block;}
+  .section-head h2{font-size:clamp(1.8rem,3.4vw,2.6rem); font-weight:900; line-height:1.3;}
+  .section-head p{color:var(--cream-dim); margin-top:14px; font-size:1.05rem; line-height:1.8; font-weight:300;}
+
+  /* SERVICES */
+  .services{background:var(--bg-2);}
+  .services-grid{
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:1px;
+    background:var(--line); border:1px solid var(--line);
+  }
+  .service-card{
+    background:var(--bg-2); padding:36px 30px; transition:background .3s;
+    display:flex; flex-direction:column; gap:16px;
+  }
+  .service-card:hover{background:#171C27;}
+  .service-icon{
+    width:52px; height:52px; border-radius:8px;
+    background:rgba(201,150,60,0.1); border:1px solid var(--line);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .service-icon svg{width:26px; height:26px; stroke:var(--brass-light);}
+  .service-card h3{font-size:1.2rem; font-weight:700;}
+  .service-card p{color:var(--cream-dim); font-size:0.95rem; line-height:1.8; font-weight:300;}
+
+  /* EQUIPMENT */
+  .equip-grid{display:grid; grid-template-columns:1fr 1fr; gap:36px;}
+  @media (min-width:1200px){ .equip-grid{grid-template-columns:repeat(2,1fr);} }
+  .equip-card{
+    background:linear-gradient(160deg, #171C27, #10131B);
+    border:1px solid var(--line); border-radius:10px; padding:34px;
+    position:relative; overflow:hidden;
+  }
+  .equip-card::before{
+    content:''; position:absolute; top:-40%; left:-20%; width:70%; height:140%;
+    background:radial-gradient(circle, rgba(201,150,60,0.08), transparent 70%);
+  }
+  .device-visual{
+    width:100%; height:150px; display:flex; align-items:center; justify-content:center; margin-bottom:26px; position:relative; z-index:1;
+  }
+  .equip-card h3{font-size:1.3rem; font-weight:700; margin-bottom:6px; position:relative; z-index:1;}
+  .equip-tag{color:var(--brass); font-size:0.82rem; font-weight:700; letter-spacing:0.5px; margin-bottom:14px; display:block; position:relative; z-index:1;}
+  .equip-card p{color:var(--cream-dim); font-size:0.95rem; line-height:1.85; font-weight:300; position:relative; z-index:1;}
+  .equip-features{display:flex; flex-wrap:wrap; gap:8px; margin-top:18px; position:relative; z-index:1;}
+  .equip-features span{
+    font-size:0.78rem; border:1px solid var(--line); color:var(--cream-dim);
+    padding:5px 12px; border-radius:20px;
+  }
+
+  /* PRICING STRIP */
+  .price-strip{
+    background:linear-gradient(90deg, rgba(201,150,60,0.08), transparent);
+    border-top:1px solid var(--line); border-bottom:1px solid var(--line);
+    display:flex; align-items:center; justify-content:center; gap:14px; flex-wrap:wrap;
+    padding:26px 6%; text-align:center;
+  }
+  .price-strip p{font-size:1.05rem; color:var(--cream); font-weight:600;}
+  .price-strip strong{color:var(--brass-light);}
+
+  /* PROCESS */
+  .process{background:var(--bg-2);}
+  .process-list{display:flex; flex-direction:column; border-top:1px solid var(--line);}
+  .process-item{
+    display:flex; align-items:center; gap:28px; padding:28px 10px;
+    border-bottom:1px solid var(--line);
+  }
+  .process-num{
+    font-family:'Tajawal',sans-serif; font-size:2.4rem; font-weight:900; color:var(--steel-light);
+    min-width:70px;
+  }
+  .process-item:hover .process-num{color:var(--brass);}
+  .process-body h3{font-size:1.1rem; font-weight:700; margin-bottom:4px;}
+  .process-body p{color:var(--cream-dim); font-size:0.92rem; font-weight:300;}
+
+  /* EXTRA SERVICES (locks) */
+  .lock-section{display:grid; grid-template-columns:1fr 1fr; gap:50px; align-items:center;}
+  .lock-visual{display:flex; justify-content:center;}
+  .lock-visual svg{width:200px; height:200px;}
+  .lock-list{list-style:none; display:flex; flex-direction:column; gap:18px; margin-top:24px;}
+  .lock-list li{display:flex; gap:14px; align-items:flex-start; color:var(--cream-dim); font-weight:300; line-height:1.8;}
+  .lock-list li::before{content:'✓'; color:var(--green); font-weight:700; flex-shrink:0; margin-top:2px;}
+
+  /* CONTACT / CTA */
+  .cta-section{
+    background:linear-gradient(160deg, #171C27, #0B0E14);
+    text-align:center; padding:110px 6%;
+    border-top:1px solid var(--line);
+  }
+  .cta-section h2{font-size:clamp(1.8rem,4vw,2.8rem); font-weight:900; margin-bottom:18px;}
+  .cta-section p{color:var(--cream-dim); font-size:1.05rem; margin-bottom:38px; font-weight:300;}
+  .cta-buttons{display:flex; gap:18px; justify-content:center; flex-wrap:wrap;}
+
+  footer{
+    background:var(--bg-2); border-top:1px solid var(--line);
+    padding:40px 6% 26px; text-align:center;
+  }
+  footer .brand{justify-content:center; margin-bottom:14px;}
+  footer p{color:var(--cream-dim); font-size:0.88rem; font-weight:300;}
+
+  /* reveal animation */
+  .reveal{opacity:0; transform:translateY(24px); transition:opacity .7s ease, transform .7s ease;}
+  .reveal.show{opacity:1; transform:translateY(0);}
+
+  @media (max-width:900px){
+    nav ul{position:fixed; top:0; right:-100%; height:100vh; width:70%; background:var(--bg-2);
+      flex-direction:column; justify-content:center; align-items:flex-start; padding:0 40px; gap:28px;
+      transition:right .35s; border-left:1px solid var(--line);}
+    nav ul.open{right:0;}
+    .menu-toggle{display:flex;}
+    .call-btn{display:none;}
+    .hero{flex-direction:column; text-align:center; padding-top:120px;}
+    .hero-text{text-align:center;}
+    .hero-ctas{justify-content:center;}
+    .hero-visual{width:260px; height:260px;}
+    .big-key{width:170px; height:170px;}
+    .equip-grid, .lock-section{grid-template-columns:1fr;}
+    .process-item{gap:18px;}
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none !important; transition:none !important;}
+  }
+
+  /* ===== FLOATING WHATSAPP ===== */
+  .wa-float{
+    position:fixed; left:24px; bottom:24px; z-index:200;
+    width:60px; height:60px; border-radius:50%;
+    background:#25D366; display:flex; align-items:center; justify-content:center;
+    box-shadow:0 8px 24px rgba(37,211,102,0.45), 0 0 0 0 rgba(37,211,102,0.6);
+    text-decoration:none;
+    animation:wa-pulse 2.4s infinite;
+  }
+  .wa-float svg{width:30px; height:30px; fill:#fff;}
+  @keyframes wa-pulse{
+    0%{box-shadow:0 8px 24px rgba(37,211,102,0.45), 0 0 0 0 rgba(37,211,102,0.5);}
+    70%{box-shadow:0 8px 24px rgba(37,211,102,0.45), 0 0 0 14px rgba(37,211,102,0);}
+    100%{box-shadow:0 8px 24px rgba(37,211,102,0.45), 0 0 0 0 rgba(37,211,102,0);}
+  }
+  .wa-float:hover{transform:scale(1.08);}
+  @media (max-width:900px){
+    .wa-float{left:16px; bottom:16px; width:54px; height:54px;}
+    .wa-float svg{width:26px; height:26px;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="7" cy="12" r="4"/><path d="M11 12h10l-2 3 2 3"/></svg>
+    مركز <span>محسن</span>
+  </div>
+  <div class="menu-toggle" onclick="document.querySelector('nav ul').classList.toggle('open')">
+    <span></span><span></span><span></span>
+  </div>
+  <nav>
+    <ul>
+      <li><a href="#services">خدماتنا</a></li>
+      <li><a href="#equipment">أجهزتنا</a></li>
+      <li><a href="#process">كيف نعمل</a></li>
+      <li><a href="#locks">أقفال المنازل</a></li>
+      <li><a href="#contact">تواصل معنا</a></li>
+    </ul>
+  </nav>
+  <a href="tel:0913705352" class="call-btn">اتصل الآن</a>
+</header>
+
+<section class="hero">
+  <div class="hero-text">
+    <span class="eyebrow">خدمة طوارئ متوفرة يومياً</span>
+    <h1>سيارتك اتصكرت؟ مفتاحك ضاع؟<br><em>نحلّها في مكانك</em></h1>
+    <p>مركز متخصص في صناعة المفاتيح، استخراج الأكواد والبصمة، وبرمجة الريموتات لجميع أنواع السيارات. نستخدم أحدث الأجهزة العالمية، وأسعارنا في متناول الجميع.</p>
+    <div class="hero-ctas">
+      <a href="tel:0913705352" class="btn-primary">اطلب الخدمة الآن</a>
+      <a href="#services" class="btn-ghost">شاهد خدماتنا</a>
+    </div>
+  </div>
+  <div class="hero-visual">
+    <div class="key-ring"></div>
+    <svg class="big-key" viewBox="0 0 200 200" fill="none">
+      <circle cx="65" cy="65" r="42" stroke="#C9963C" stroke-width="10"/>
+      <circle cx="65" cy="65" r="16" fill="#0B0E14" stroke="#E8B85A" stroke-width="4"/>
+      <rect x="100" y="57" width="95" height="16" rx="2" fill="#C9963C"/>
+      <rect x="150" y="73" width="12" height="20" fill="#C9963C"/>
+      <rect x="170" y="73" width="12" height="26" fill="#C9963C"/>
+      <rect x="190" y="57" width="10" height="16" fill="#E8B85A"/>
+    </svg>
+  </div>
+</section>
+
+<div class="tooth-divider"></div>
+
+<section class="services" id="services">
+  <div class="section-head reveal">
+    <span class="section-label">خدماتنا</span>
+    <h2>كل مشكلة مفتاح، عندنا لها حل</h2>
+    <p>من فتح السيارة المصكرة إلى برمجة الريموت وأقفال المنزل — فريقنا مجهّز بالأدوات والخبرة لحل مشكلتك بسرعة وأمان.</p>
+  </div>
+  <div class="services-grid">
+    <div class="service-card reveal">
+      <div class="service-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg></div>
+      <h3>فتح السيارات المصكّرة</h3>
+      <p>سيارتك اتصكرت والمفتاح جواها؟ نفتحها لك بدون أي ضرر على الأبواب أو القفل، في مكانك مباشرة.</p>
+    </div>
+    <div class="service-card reveal">
+      <div class="service-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="15" r="4"/><path d="M10.5 12.5L20 3M17 6l3 3M14 9l2 2"/></svg></div>
+      <h3>استخراج مفتاح ضائع</h3>
+      <p>ضيّعت مفتاح سيارتك بالكامل؟ نستخرج لك مفتاح جديد من الصفر بالكود والبصمة، دون الحاجة للمفتاح القديم.</p>
+    </div>
+    <div class="service-card reveal">
+      <div class="service-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 9h6v6H9z"/></svg></div>
+      <h3>إخراج المفتاح العالق بالكوادرو</h3>
+      <p>المفتاح علّق جوه الكوادرو ومقدر تطلعه؟ نخرجه لك بعناية ونصلّح المشكلة اللي سببت العلوق حتى ما تتكرر.</p>
+    </div>
+    <div class="service-card reveal">
+      <div class="service-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12a8 8 0 0114-5.3M20 12a8 8 0 01-14 5.3M4 6v4h4M20 18v-4h-4"/></svg></div>
+      <h3>برمجة الريموت اللي ما يشتغل</h3>
+      <p>الريموت واقف ما يفتح ولا يقفل؟ نبرمجه لك من جديد على نظام السيارة مباشرة، لكل الماركات والموديلات.</p>
+    </div>
+    <div class="service-card reveal">
+      <div class="service-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l2.5 6.5L21 9l-5 4.5L17.5 21 12 17l-5.5 4L8 13.5 3 9l6.5-.5z"/></svg></div>
+      <h3>استخراج الأكواد والبصمة</h3>
+      <p>نستخرج كود المفتاح وبصمة نظام المناعة (Immobilizer) لجميع أنواع السيارات بدقة وسرعة باستخدام أجهزة أصلية.</p>
+    </div>
+    <div class="service-card reveal">
+      <div class="service-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l7 4v6c0 5-3.5 8-7 10-3.5-2-7-5-7-10V6z"/></svg></div>
+      <h3>أقفال المنازل والخزائن</h3>
+      <p>فتح أقفال الأبواب المنزلية والخزائن المغلقة، مع خدمة تركيب وتبديل الأقفال عند الحاجة.</p>
+    </div>
+  </div>
+</section>
+
+<section class="equipment" id="equipment">
+  <div class="section-head reveal">
+    <span class="section-label">أجهزتنا</span>
+    <h2>نعمل بأحدث الأجهزة العالمية</h2>
+    <p>الدقة في هذا المجال تبدأ من الجهاز. نستثمر في أفضل معدات برمجة المفاتيح المعتمدة عالمياً — أربعة أجهزة متخصصة تغطي كل حالة، لضمان نتيجة صحيحة من أول مرة.</p>
+  </div>
+  <div class="equip-grid">
+
+    <!-- Autel -->
+    <div class="equip-card reveal">
+      <div class="device-visual">
+        <svg width="200" height="140" viewBox="0 0 200 140" fill="none">
+          <rect x="15" y="8" width="90" height="124" rx="12" fill="#C0272D" stroke="#8f1a1f" stroke-width="2"/>
+          <rect x="24" y="34" width="72" height="88" rx="4" fill="#12151c"/>
+          <rect x="28" y="38" width="64" height="14" rx="2" fill="#1a1f2b"/>
+          <rect x="30" y="56" width="26" height="20" rx="3" fill="#3aa15c"/>
+          <rect x="60" y="56" width="26" height="20" rx="3" fill="#e08a2a"/>
+          <rect x="30" y="80" width="26" height="20" rx="3" fill="#e08a2a"/>
+          <rect x="60" y="80" width="26" height="20" rx="3" fill="#2f8fd6"/>
+          <rect x="42" y="14" width="36" height="14" rx="3" fill="#0e0e0e"/>
+          <circle cx="150" cy="55" r="26" fill="#C0272D" stroke="#8f1a1f" stroke-width="2"/>
+          <rect x="138" y="48" width="24" height="14" rx="2" fill="#1a1f2b"/>
+          <rect x="120" y="86" width="60" height="10" rx="5" fill="#2A2F3A"/>
+          <rect x="112" y="70" width="26" height="46" rx="8" fill="#1B2028" stroke="#3A4150"/>
+          <rect x="150" y="70" width="26" height="46" rx="8" fill="#1B2028" stroke="#3A4150"/>
+        </svg>
+      </div>
+      <span class="equip-tag">جهاز برمجة احترافي شامل</span>
+      <h3>Autel MaxiIM</h3>
+      <p>جهاز أمريكي بشاشة لمس متكاملة، يقرأ ويستنسخ الترانسبوندر، يبرمج المفاتيح الذكية والريموتات، ويدخل على أنظمة المناعة لمعظم ماركات السيارات بدقة عالية.</p>
+      <div class="equip-features">
+        <span>شاشة لمس كاملة</span>
+        <span>Universal Key</span>
+        <span>قراءة واستنساخ</span>
+      </div>
+    </div>
+
+    <!-- KEYDIY KD-X4 -->
+    <div class="equip-card reveal">
+      <div class="device-visual">
+        <svg width="190" height="130" viewBox="0 0 190 130" fill="none">
+          <rect x="15" y="15" width="160" height="100" rx="20" fill="#2c4a8f" stroke="#1c3266" stroke-width="2"/>
+          <rect x="15" y="15" width="160" height="100" rx="20" fill="none" stroke="#12151c" stroke-width="0"/>
+          <rect x="28" y="28" width="134" height="74" rx="8" fill="#14161c"/>
+          <path d="M40 45h35a10 10 0 0110 10v10a10 10 0 01-10 10H40z" fill="#e8e8e8"/>
+          <rect x="95" y="34" width="60" height="52" rx="3" fill="#1560c4"/>
+          <rect x="99" y="38" width="52" height="10" fill="#0d3d8a"/>
+          <text x="101" y="46" fill="#fff" font-size="6" font-family="Arial">KEYDIY</text>
+          <rect x="99" y="52" width="40" height="4" fill="#ffffffaa"/>
+          <rect x="99" y="60" width="36" height="4" fill="#ffffff88"/>
+          <rect x="99" y="68" width="30" height="4" fill="#ffffff88"/>
+          <text x="130" y="86" fill="#fff" font-size="9" font-family="Arial" font-weight="bold">KD X4</text>
+          <circle cx="163" cy="30" r="3" fill="#3ecf5e"/>
+          <rect x="40" y="106" width="14" height="8" rx="2" fill="#12151c"/>
+          <rect x="88" y="106" width="14" height="8" rx="2" fill="#12151c"/>
+          <rect x="136" y="106" width="14" height="8" rx="2" fill="#12151c"/>
+        </svg>
+      </div>
+      <span class="equip-tag">جهاز محمول ذكي</span>
+      <h3>KEYDIY KD-X4</h3>
+      <p>جهاز محمول متعدد الوظائف بشاشة ملونة، يقرأ الترانسبوندر ويستنسخ الريموتات ويولّد مفاتيح ذكية لعدد كبير من السيارات، بسرعة وسهولة في الميدان.</p>
+      <div class="equip-features">
+        <span>استنساخ الريموت</span>
+        <span>قراءة الترانسبوندر</span>
+        <span>محمول وسريع</span>
+      </div>
+    </div>
+
+    <!-- VVDI Mini Key Tool -->
+    <div class="equip-card reveal">
+      <div class="device-visual">
+        <svg width="140" height="150" viewBox="0 0 140 150" fill="none">
+          <path d="M35 10h50l15 20v100a10 10 0 01-10 10H45a10 10 0 01-10-10V30z" fill="#8b8f96" stroke="#5c5f66" stroke-width="2"/>
+          <rect x="30" y="45" width="80" height="70" rx="8" fill="#1a1c1f"/>
+          <rect x="42" y="57" width="56" height="46" rx="6" fill="#fff"/>
+          <rect x="60" y="18" width="34" height="12" rx="2" fill="#C0272D"/>
+          <circle cx="45" cy="120" r="5" fill="#2A2F3A"/>
+          <circle cx="65" cy="120" r="5" fill="#2A2F3A"/>
+          <text x="40" y="133" fill="#1a1c1f" font-size="9" font-family="Arial" letter-spacing="1">((RF))</text>
+        </svg>
+      </div>
+      <span class="equip-tag">جهاز قراءة ونسخ سريع</span>
+      <h3>Xhorse VVDI Mini Key Tool</h3>
+      <p>جهاز صغير الحجم وقوي، متخصص في قراءة ونسخ الترانسبوندر وشرائح الريموت المختلفة بسرعة، مثالي للاستخدام الميداني السريع.</p>
+      <div class="equip-features">
+        <span>نسخ الترانسبوندر</span>
+        <span>حجم مضغوط</span>
+        <span>تقنية RF</span>
+      </div>
+    </div>
+
+    <!-- SBB -->
+    <div class="equip-card reveal">
+      <div class="device-visual">
+        <svg width="190" height="140" viewBox="0 0 190 140" fill="none">
+          <rect x="15" y="10" width="160" height="115" rx="10" fill="#1c1e22" stroke="#3A4150" stroke-width="2"/>
+          <rect x="30" y="22" width="90" height="45" rx="4" fill="#9fb89f" stroke="#3A4150"/>
+          <text x="36" y="34" fill="#12151c" font-size="8" font-family="Arial">SBB</text>
+          <rect x="36" y="40" width="60" height="3" fill="#12151c"/>
+          <rect x="36" y="46" width="70" height="3" fill="#12151c"/>
+          <rect x="36" y="52" width="50" height="3" fill="#12151c"/>
+          <rect x="36" y="58" width="65" height="3" fill="#12151c"/>
+          <g fill="#2A2F3A" stroke="#12151c">
+            <circle cx="40" cy="80" r="9"/><circle cx="65" cy="80" r="9"/><circle cx="90" cy="80" r="9"/>
+            <circle cx="40" cy="102" r="9"/><circle cx="65" cy="102" r="9"/><circle cx="90" cy="102" r="9"/>
+          </g>
+          <circle cx="140" cy="45" r="14" fill="#2A2F3A" stroke="#3A4150"/>
+          <circle cx="140" cy="80" r="14" fill="#2A2F3A" stroke="#3A4150"/>
+          <rect x="128" y="100" width="24" height="16" rx="3" fill="#2A2F3A" stroke="#3A4150"/>
+          <rect x="60" y="0" width="20" height="14" fill="#12151c"/>
+        </svg>
+      </div>
+      <span class="equip-tag">جهاز تشخيص وبرمجة</span>
+      <h3>SBB Key Programmer</h3>
+      <p>جهاز موثوق لبرمجة المفاتيح وقراءة بيانات المناعة عبر منفذ OBD، بلوحة أزرار مباشرة وشاشة تعرض بيانات السيارة أثناء عملية البرمجة.</p>
+      <div class="equip-features">
+        <span>برمجة عبر OBD</span>
+        <span>قراءة بيانات المناعة</span>
+        <span>موثوق وسريع</span>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<div class="price-strip reveal">
+  <p>💰 أسعارنا مدروسة وفي متناول الجميع — اسأل واحصل على السعر قبل ما توصّلنا <strong>مجاناً</strong></p>
+</div>
+
+<section class="process" id="process">
+  <div class="section-head reveal">
+    <span class="section-label">كيف نعمل</span>
+    <h2>من اتصالك لين حل المشكلة</h2>
+  </div>
+  <div class="process-list">
+    <div class="process-item reveal">
+      <div class="process-num">01</div>
+      <div class="process-body">
+        <h3>اتصل بنا أو راسلنا</h3>
+        <p>خبرنا بنوع مشكلتك وموديل السيارة، ونعطيك تقدير سعر وزمن الوصول فوراً.</p>
+      </div>
+    </div>
+    <div class="process-item reveal">
+      <div class="process-num">02</div>
+      <div class="process-body">
+        <h3>نوصّلك أينما كنت</h3>
+        <p>فريقنا يتحرك إليك بالأجهزة الكاملة، سواء كنت في الشارع أو البيت أو العمل.</p>
+      </div>
+    </div>
+    <div class="process-item reveal">
+      <div class="process-num">03</div>
+      <div class="process-body">
+        <h3>تشخيص وحل المشكلة</h3>
+        <p>نفحص السيارة أو القفل، ونحدد الحل الأنسب — فتح، استخراج مفتاح، أو برمجة.</p>
+      </div>
+    </div>
+    <div class="process-item reveal">
+      <div class="process-num">04</div>
+      <div class="process-body">
+        <h3>تسليم واختبار فوري</h3>
+        <p>نختبر المفتاح أو الريموت أمامك للتأكد إنه يشتغل 100% قبل ما نغادر.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="lock-section" id="locks">
+  <div class="reveal">
+    <span class="section-label">خدمة إضافية</span>
+    <h2 style="font-size:clamp(1.6rem,3vw,2.2rem); font-weight:900; margin-bottom:10px;">أقفال البيوت والخزائن</h2>
+    <p style="color:var(--cream-dim); font-weight:300; line-height:1.8;">مو بس سيارات — إذا انقفل عليك باب البيت أو نسيت كود الخزنة، فريقنا يوصلك ويفتحها لك بأمان ومن غير أضرار.</p>
+    <ul class="lock-list">
+      <li>فتح أقفال أبواب المنازل بجميع أنواعها</li>
+      <li>فتح الخزائن المقفلة (كود أو مفتاح)</li>
+      <li>تركيب وتبديل أقفال جديدة</li>
+      <li>استشارة مجانية لأفضل نوع قفل يناسب بيتك</li>
+    </ul>
+  </div>
+  <div class="lock-visual reveal">
+    <svg viewBox="0 0 200 200" fill="none">
+      <rect x="45" y="90" width="110" height="90" rx="10" fill="#1B2028" stroke="#C9963C" stroke-width="3"/>
+      <path d="M65 90V60a35 35 0 0170 0v30" stroke="#C9963C" stroke-width="8" fill="none"/>
+      <circle cx="100" cy="130" r="14" fill="#0B0E14" stroke="#E8B85A" stroke-width="4"/>
+      <rect x="96" y="140" width="8" height="20" rx="3" fill="#E8B85A"/>
+    </svg>
+  </div>
+</section>
+
+<section class="cta-section" id="contact">
+  <h2 class="reveal">مشكلتك ما تنحل بالانتظار</h2>
+  <p class="reveal">اتصل الآن واحصل على خدمة سريعة، أسعار واضحة، وضمان على الشغل.</p>
+  <div class="cta-buttons reveal">
+    <a href="tel:0913705352" class="btn-primary">📞 اتصل: 0913-705-352</a>
+    <a href="https://wa.me/218913553103" class="btn-ghost">واتساب مباشر</a>
+  </div>
+</section>
+
+<footer>
+  <div class="brand">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:22px;height:22px;"><circle cx="7" cy="12" r="4"/><path d="M11 12h10l-2 3 2 3"/></svg>
+    مركز <span>محسن</span>
+  </div>
+  <p>خدمات المفاتيح والأقفال — متوفرون يومياً لخدمتكم</p>
+</footer>
+
+<a href="https://wa.me/218913553103" class="wa-float" target="_blank" aria-label="تواصل عبر واتساب">
+  <svg viewBox="0 0 32 32"><path d="M16.001 3C9.373 3 4 8.373 4 15c0 2.386.7 4.607 1.908 6.474L4 29l7.72-1.874A11.94 11.94 0 0016.001 27C22.63 27 28 21.627 28 15S22.63 3 16.001 3zm6.995 16.987c-.297.834-1.47 1.53-2.404 1.729-.638.135-1.472.243-4.278-.918-3.593-1.487-5.906-5.13-6.086-5.367-.173-.237-1.452-1.933-1.452-3.687 0-1.753.905-2.615 1.226-2.974.32-.359.7-.449.933-.449.233 0 .466.002.669.012.215.01.503-.082.786.6.297.716 1.008 2.469 1.096 2.649.088.18.147.39.03.627-.117.237-.176.384-.35.591-.175.208-.368.464-.526.623-.176.176-.359.367-.155.72.204.353.907 1.497 1.947 2.425 1.338 1.194 2.465 1.564 2.818 1.74.353.176.559.147.766-.09.207-.236.883-1.03 1.12-1.383.235-.353.47-.294.792-.176.323.117 2.05.967 2.402 1.143.353.176.588.264.674.412.088.147.088.85-.209 1.683z"/></svg>
+</a>
+
+<script>
+  const revealEls = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('show'); io.unobserve(e.target); } });
+  },{threshold:0.15});
+  revealEls.forEach(el=>io.observe(el));
+
+  document.querySelectorAll('nav a').forEach(a=>{
+    a.addEventListener('click', ()=> document.querySelector('nav ul').classList.remove('open'));
+  });
+</script>
+
+</body>
+</html>
